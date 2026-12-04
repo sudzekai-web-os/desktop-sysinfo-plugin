@@ -1,27 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
-import linctrl
+import linctrl_desktop
 import "pages"
 
 ColumnLayout {
-    anchors.fill: parent
-    anchors.margins: 24
+    id: root
+    property var serverRoot: null
+    readonly property var webClient: serverRoot?.webClient ?? null
+    readonly property var server: ApplicationService.currentServer
+    readonly property string token: server?.session.jwt ?? ""
+    readonly property string address: server?.address ?? ""
+    property bool ready: false
     spacing: 12
-
-    SectionHeading {
-        Layout.fillWidth: true
-        title: "Сведения о сервере"
+    function reset() {
+        ready = false;
+        Qt.callLater(function() { root.ready = root.token.length > 0; });
     }
-
-    AppText {
-        visible: !AccountSession.authenticated
-        text: "Войдите на сервер, чтобы посмотреть сведения."
-    }
-
+    onServerChanged: reset()
+    onTokenChanged: reset()
+    onAddressChanged: reset()
+    Component.onCompleted: reset()
+    AppHeading { Layout.fillWidth: true; text: "Сведения о сервере" }
+    AppText { visible: !root.ready; text: "Войдите на сервер, чтобы посмотреть сведения о сервере." }
     Loader {
+        active: root.ready
         Layout.fillWidth: true
         Layout.fillHeight: true
-        active: AccountSession.authenticated
-        sourceComponent: Overview {}
+        sourceComponent: Overview { webClient: root.webClient }
     }
 }

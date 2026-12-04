@@ -1,8 +1,9 @@
 import QtQuick
-import linctrl
+import linctrl_desktop
 
 QtObject {
     id: root
+    property var webClient: null
 
     property var snapshot: null
     property real latencyMs: -1
@@ -10,8 +11,8 @@ QtObject {
     readonly property string error: information.error
     readonly property string pingError: ping.error
 
-    property PluginRequest informationRequest: PluginRequest { id: information }
-    property PluginRequest pingRequest: PluginRequest { id: ping }
+    property AppRequest informationRequest: AppRequest { webClient: root.webClient; id: information }
+    property AppRequest pingRequest: AppRequest { webClient: root.webClient; id: ping }
 
     function refresh() {
         if (busy)
@@ -19,7 +20,7 @@ QtObject {
 
         latencyMs = -1
         const started = Date.now()
-        ping.send("GET", "/sysinfo/ping", {}, () => root.latencyMs = Math.max(0, Date.now() - started))
-        information.send("GET", "/sysinfo/info", {}, data => root.snapshot = data)
+        ping.send("GET", "/sysinfo/ping", null, () => root.latencyMs = Math.max(0, Date.now() - started))
+        information.send("GET", "/sysinfo/info", null, data => root.snapshot = data)
     }
 }

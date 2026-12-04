@@ -1,7 +1,7 @@
 {
   "id": "linctrl.sysinfo",
-  "name": "Сведения о сервере",
-  "summary": "Ресурсы сервера и задержка подключения.",
-  "apiVersion": 1,
-  "entry": "Main.qml"
+  "title": "Сведения о сервере",
+  "description": "Процессор, память, диски и задержка подключения к серверу.",
+  "entryPoint": "Main.qml",
+  "icon": ""
 }

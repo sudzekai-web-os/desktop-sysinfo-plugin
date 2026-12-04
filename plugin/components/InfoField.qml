@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import linctrl
+import linctrl_desktop
 
 ColumnLayout {
     id: root
@@ -13,7 +13,7 @@ ColumnLayout {
 
     AppText {
         text: root.label
-        color: Theme.palette.muted
+        elementStyle: Styles.currentTheme.text.muted
     }
     AppText {
         Layout.fillWidth: true

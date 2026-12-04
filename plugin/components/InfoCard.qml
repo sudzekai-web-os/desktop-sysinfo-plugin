@@ -1,36 +1,27 @@
 import QtQuick
 import QtQuick.Layouts
-import linctrl
+import linctrl_desktop
 
 AppCard {
     id: root
-
     required property string title
-    required property url glyph
+    required property string glyph
     default property alias content: body.data
 
-    implicitHeight: column.implicitHeight + 24
-
-    data: ColumnLayout {
-        id: column
-
-        anchors.fill: parent
-        anchors.margins: 12
+    contentItem: ColumnLayout {
         spacing: 12
-
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-
-            SystemIcon {
-                glyph: root.glyph
-                color: Theme.palette.accent
+            AppIconText {
+                text: root.glyph
+                elementStyle: Styles.currentTheme.iconText.primary
             }
-            AppText {
+            AppSubHeading {
                 Layout.fillWidth: true
                 text: root.title
                 textFormat: Text.PlainText
-                font.bold: true
+                wrapMode: Text.Wrap
             }
         }
         ColumnLayout {

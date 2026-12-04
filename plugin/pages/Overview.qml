@@ -1,46 +1,43 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import linctrl
+import linctrl_desktop
 import "../api"
 import "../components"
 import "../SystemPresentation.js" as Display
 
 ColumnLayout {
     id: root
+    property var webClient: null
 
     spacing: 10
     readonly property var snapshot: client.snapshot
 
-    SysinfoClient { id: client }
+    SysinfoClient { id: client; webClient: root.webClient }
 
     Component.onCompleted: client.refresh()
 
     RowLayout {
         Layout.fillWidth: true
-
+        AppButton {
+            text: "Обновить"
+            elementStyle: Styles.currentTheme.button.secondary
+            enabled: !client.busy
+            onClicked: client.refresh()
+        }
         AppText {
             Layout.fillWidth: true
             text: "Задержка HTTP: " + Display.latency(client.latencyMs, client.pingError)
-            Accessible.description: client.pingError
+            elementStyle: Styles.currentTheme.text.muted
+            wrapMode: Text.Wrap
         }
-        DefaultButton {
-            id: refresh
-            implicitWidth: 36
-            horizontalPadding: 8
-            enabled: !client.busy
-            opacity: enabled ? 1 : 0.48
-            Accessible.name: "Обновить сведения о сервере"
-            ToolTip.text: Accessible.name
-            ToolTip.visible: hovered
-            ToolTip.delay: 400
-            onClicked: client.refresh()
-
-            contentItem: SystemIcon {
-                glyph: Qt.resolvedUrl("../icons/arrow-clockwise.svg")
-                color: refresh.enabled ? Theme.palette.ink : Theme.palette.muted
-            }
-        }
+    }
+    AppText {
+        Layout.fillWidth: true
+        visible: client.pingError.length > 0
+        text: client.pingError
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
     }
 
     AppText {
@@ -48,10 +45,11 @@ ColumnLayout {
         visible: text !== ""
         text: client.error || (!root.snapshot && client.busy ? "Получение сведений…" : "")
         textFormat: Text.PlainText
-        color: client.error ? Theme.palette.accent : Theme.palette.muted
+        wrapMode: Text.Wrap
     }
 
     ScrollView {
+        id: scroll
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: root.snapshot !== null
@@ -59,7 +57,7 @@ ColumnLayout {
         clip: true
 
         ColumnLayout {
-            width: parent.width
+            width: scroll.availableWidth
             spacing: 10
 
             GridLayout {
@@ -73,7 +71,7 @@ ColumnLayout {
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
                     title: "Сервер"
-                    glyph: Qt.resolvedUrl("../icons/server.svg")
+                    glyph: "\uF52C"
 
                     InfoField { label: "Название"; value: root.snapshot?.hostName }
                     InfoField { label: "Операционная система"; value: root.snapshot?.operatingSystem }
@@ -86,7 +84,7 @@ ColumnLayout {
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
                     title: "Процессор и графика"
-                    glyph: Qt.resolvedUrl("../icons/cpu.svg")
+                    glyph: "\uF2D6"
 
                     InfoField { label: "Процессор"; value: root.snapshot?.processor?.name }
                     InfoField { label: "Логических процессоров"; value: root.snapshot?.processor?.logicalProcessors }
@@ -101,7 +99,7 @@ ColumnLayout {
             InfoCard {
                 Layout.fillWidth: true
                 title: "Оперативная память"
-                glyph: Qt.resolvedUrl("../icons/memory.svg")
+                glyph: "\uF6E3"
 
                 CapacityBar {
                     visible: root.snapshot?.memory != null
@@ -110,14 +108,14 @@ ColumnLayout {
                 AppText {
                     visible: root.snapshot?.memory == null
                     text: "Нет сведений об оперативной памяти."
-                    color: Theme.palette.muted
+                    elementStyle: Styles.currentTheme.text.muted
                 }
             }
 
             InfoCard {
                 Layout.fillWidth: true
                 title: "Локальные диски"
-                glyph: Qt.resolvedUrl("../icons/device-hdd.svg")
+                glyph: "\uF6F9"
 
                 Repeater {
                     model: root.snapshot?.storage || []
@@ -131,7 +129,7 @@ ColumnLayout {
                 AppText {
                     visible: !root.snapshot?.storage?.length
                     text: "Локальные диски не обнаружены."
-                    color: Theme.palette.muted
+                    elementStyle: Styles.currentTheme.text.muted
                 }
             }
         }
